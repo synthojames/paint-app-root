@@ -1,0 +1,6 @@
+{
+  "name": "@paintapp/networking",
+  "scripts": {
+    "build": "rootsdk build proto"
+  }
+}
