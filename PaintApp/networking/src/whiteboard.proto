@@ -126,8 +126,24 @@ message ClearResponse {
   string pageID = 1;
 }
 
+message DrawEvent {
+  DrawOperation operation = 1;
+}
+
+message UndoEvent {
+  string pageID = 1;
+  string strokeID = 2;
+}
+
+message ClearEvent {
+  string pageID = 1;
+}
+
 service DrawService {
   rpc Draw(DrawRequest) returns (rootsdk.Void);
   rpc Undo(UndoRequest) returns (UndoResponse);
   rpc Clear(ClearRequest) returns (ClearResponse);
+  rpc BroadcastDraw(DrawEvent) returns (rootsdk.Void);
+  rpc BroadcastUndo(UndoEvent) returns (rootsdk.Void);
+  rpc BroadcastClear(ClearEvent) returns (rootsdk.Void);
 }
