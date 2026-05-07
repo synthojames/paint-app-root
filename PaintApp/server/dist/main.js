@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const server_app_1 = require("@rootsdk/server-app");
+const boardService_1 = require("./boardService");
+const drawService_1 = require("./drawService");
+const pageService_1 = require("./pageService");
+async function onStarting(state) {
+    server_app_1.rootServer.lifecycle.addService(boardService_1.boardService);
+    server_app_1.rootServer.lifecycle.addService(drawService_1.drawService);
+    server_app_1.rootServer.lifecycle.addService(pageService_1.pageService);
+}
+(async () => {
+    await server_app_1.rootServer.lifecycle.start(onStarting);
+})();
