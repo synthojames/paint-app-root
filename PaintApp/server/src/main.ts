@@ -1,8 +1,12 @@
 import { rootServer, RootAppStartState } from "@rootsdk/server-app";
-import { echoService } from "./exampleService"; // TODO: remove this line when you no longer need the example code
+import { boardService } from "./boardService";
+import { drawService } from "./drawService";
+import { pageService } from "./pageService";
 
 async function onStarting(state: RootAppStartState) {
-  rootServer.lifecycle.addService(echoService); // TODO: remove this line when you no longer need the example code
+  rootServer.lifecycle.addService(boardService);
+  rootServer.lifecycle.addService(drawService);
+  rootServer.lifecycle.addService(pageService);
 }
 
 (async () => {
