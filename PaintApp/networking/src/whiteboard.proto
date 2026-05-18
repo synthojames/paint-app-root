@@ -99,14 +99,15 @@ service PageService {
 
 message DrawRequest{
   string pageID = 1;
-  int32 xAxis = 2;
-  int32 yAxis = 3;
-  string tool = 4;
-  string color = 5;
-  int32 strokeSize = 6;
-  int64 timestamp = 7;
-  string strokeID = 8;
-  string userID = 9;
+  string boardID = 2;
+  int32 xAxis = 3;
+  int32 yAxis = 4;
+  string tool = 5;
+  string color = 6;
+  int32 strokeSize = 7;
+  int64 timestamp = 8;
+  string strokeID = 9;
+  string userID = 10;
 }
 
 message UndoRequest {
