@@ -3,8 +3,7 @@ syntax = "proto3";
 import "rootsdk/types.proto";
 
 message CreateBoardRequest {
-  string channelID = 1;
-  string boardName = 2;
+  string boardName = 1;
 }
 
 message CreateBoardResponse {
@@ -12,7 +11,6 @@ message CreateBoardResponse {
 }
 
 message ListBoardsRequest {
-  string channelID = 1;
 }
 
 message Board {

@@ -2,6 +2,7 @@ import { Client } from "@rootsdk/server-app";
 import { ListBoardsRequest, CreateBoardRequest, DeleteBoardRequest, ListBoardsResponse, CreateBoardResponse, Board} from "@paintapp/gen-shared";
 import { BoardServiceBase } from "@paintapp/gen-server";
 import { randomUUID } from 'crypto';
+import { getChannelId } from "./appConfig"
 import db from "./database";
 
 
@@ -9,7 +10,7 @@ export class BoardService extends BoardServiceBase {
     async createBoard(request: CreateBoardRequest, client: Client):Promise<CreateBoardResponse> {
         try{
             const boardID = randomUUID();
-            const channelID = request.channelID
+            const channelID = getChannelId;
             const boardName = request.boardName;
             const now = Date.now();
             const stmt = db.prepare('INSERT INTO board (boardID, channelID, boardName, createdAt, updatedAt) VALUES (?,?,?,?,?)');
@@ -22,7 +23,7 @@ export class BoardService extends BoardServiceBase {
     async listBoard(request: ListBoardsRequest, client: Client):Promise<ListBoardsResponse> {
         try{
             const boards: Board[] = [];
-            const channelID = request.channelID;
+            const channelID = getChannelId;
             const stmt = db.prepare('SELECT * FROM board where channelID = ?');
             const rows = stmt.all(channelID);
             for(const row of rows){

@@ -1,10 +1,10 @@
 import React from "react";
-import Echo from "./Example";
+import BoardList from "./BoardList";
 
 const App: React.FC = () => {
   return (
     <div>
-      <Echo />
+      <BoardList />
     </div>
   );
 };

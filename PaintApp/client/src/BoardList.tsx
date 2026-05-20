@@ -20,7 +20,7 @@ const BoardList = () => {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        boardServiceClient.createBoard({boardName, channelID: "placeholder"})
+        boardServiceClient.createBoard({boardName})
             .then(response => {
                 setBoards([...boards, { boardID: response.boardID, boardName, channelID: "placeholder", createdAt: BigInt(Date.now()), updatedAt: BigInt(Date.now())}]);
                 setBoardName("");
