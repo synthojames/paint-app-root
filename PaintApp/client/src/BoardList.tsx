@@ -6,8 +6,11 @@ import {
     Board
 } from "@paintapp/gen-shared"
 
+interface BoardListProps {
+    onSelectBoard: (board: Board) => void;
+}
 
-const BoardList = () => {
+const BoardList = ({onSelectBoard}: BoardListProps) => {
     const [boards, setBoards] = useState<Board[]>([]);
     const [boardName, setBoardName] = useState("");
 
@@ -31,7 +34,9 @@ const BoardList = () => {
         <div className="board-list">
             <h1>My Boards</h1>
             {boards.map(board => (
-                <div key={board.boardID}>{board.boardName}</div>
+                <button key={board.boardID} onClick={() => onSelectBoard(board)}>
+                    {board.boardName}
+                </button>
             ))}
         <form onSubmit={handleSubmit}>
             <input type="text" value={boardName} onChange={(e) => setBoardName(e.target.value)} placeholder="Board Name.."></input>
