@@ -12,7 +12,7 @@ const BoardList = () => {
     const [boardName, setBoardName] = useState("");
 
     useEffect(() => {
-        boardServiceClient.listBoard({ channelID: "placeholder"})
+        boardServiceClient.listBoard({})
             .then(response => {
                 setBoards(response.boards);
             });

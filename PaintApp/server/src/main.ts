@@ -16,5 +16,3 @@ async function onStarting(state: RootAppStartState) {
 (async () => {
   await rootServer.lifecycle.start(onStarting);
 })();
-
-export {appChannelId};
