@@ -20,17 +20,27 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
 
     //draw point function
     const drawPoint = (x: number, y: number, color: string, size: number) => {
-    if(!canvasRef.current) return;
-    const ctx = canvasRef.current.getContext("2d");
-    if(!ctx) return;
-    ctx.beginPath();
-    ctx.arc(x,y,size/2,0, Math.PI *2);
-    ctx.fillStyle = color;
-    ctx.fill();
-    }
+        if (!canvasRef.current) return;
+        const ctx = canvasRef.current.getContext("2d");
+        if (!ctx) return;
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = size;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (lastPos.current) {
+            ctx.moveTo(lastPos.current.x, lastPos.current.y);
+        } else {
+            ctx.moveTo(x, y);
+        }
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        lastPos.current = { x, y };
+    };
 
 
     const handleMouseDown = (e:React.MouseEvent<HTMLCanvasElement>) => {
+        lastPos.current = null
         isDrawing.current = true;
         currentStrokeID.current = crypto.randomUUID();
         if(!canvasRef.current) return;
@@ -75,23 +85,32 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
     const handleMouseUp = () => {
         isDrawing.current = false;
         currentStrokeID.current = "";
+        lastPos.current = null;
     };
     const handleMouseLeave = () => {
         isDrawing.current = false;
         currentStrokeID.current = "";
+        lastPos.current = null;
     };
 
     useEffect(() => {
+        lastPos.current = null;
         pageServiceClient.getPageOperations({pageID: page.pageID})
             .then(response => {
                 setDrawOperations(response.drawOperations);
             });
     }, []);
 
-    useEffect(() =>{
-        drawOperations.forEach(op=> {
-            drawPoint(op.xAxis,op.yAxis,op.color,op.strokeSize);
+    useEffect(() => {
+        let lastStrokeID = "";
+        drawOperations.forEach(op => {
+            if (op.strokeID !== lastStrokeID) {
+                lastPos.current = null;  // reset between strokes
+                lastStrokeID = op.strokeID;
+            }
+            drawPoint(op.xAxis, op.yAxis, op.color, op.strokeSize);
         });
+        lastPos.current = null;  // reset after replay
     }, [drawOperations, canvasRef.current]);
 
     useEffect(() => {
