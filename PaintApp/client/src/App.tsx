@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import BoardList from "./BoardList";
 import PageList from "./PageList";
-import { Board, Page } from "@paintapp/gen-shared";
+import Canvas from "./Canvas";
+import { Board, Page} from "@paintapp/gen-shared";
 
 const App: React.FC = () => {
 
@@ -18,7 +19,11 @@ const App: React.FC = () => {
                   onSelectedPage={setSelectedPage} 
                   onBack={() => setSelectedBoard(null)}
               />
-            : <div>Canvas coming soon</div>
+            : <Canvas
+                    board={selectedBoard}
+                    page={selectedPage}
+                    onBack={() => setSelectedPage(null)}
+              />
       }
     </div>
   );
