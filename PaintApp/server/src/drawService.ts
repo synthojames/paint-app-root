@@ -23,7 +23,7 @@ export class DrawService extends DrawServiceBase {
                     operationID, strokeID, userID, pageID, boardID, tool, color, strokeSize, xAxis, yAxis,timestamp: BigInt(now)
                 } 
             };
-            const stmt = db.prepare('INSERT into DrawOperation (operationID, boardID, userID, pageID, strokeID, strokeSize, color, tool, x, y, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+            const stmt = db.prepare('INSERT into DrawOperation (operationID, boardID, userID, pageID, strokeID, strokeSize, color, tool, xAxis, yAxis, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
             stmt.run(operationID,boardID, userID,pageID,strokeID,strokeSize,color,tool,xAxis,yAxis,now);
             this.broadcastDraw(event, "all", client);
         } catch {

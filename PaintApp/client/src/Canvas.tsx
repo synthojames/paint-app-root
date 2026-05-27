@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
-import { DrawServiceClient, pageServiceClient } from "@paintapp/gen-client";
-import { Page, Board, DrawOperation } from "@paintapp/gen-shared";
+import { drawServiceClient, DrawServiceClientEvent, pageServiceClient } from "@paintapp/gen-client";
+import { Page, Board, DrawOperation, DrawEvent} from "@paintapp/gen-shared";
 
 interface CanvasProps {
     board: Board;
@@ -14,6 +14,72 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
     const [color, setColor] = useState("#000000");
     const [strokeSize, setStrokeSize] = useState(4);
     const [tool, setTool] = useState("pen");
+    const isDrawing = useRef<boolean>(false);
+    const currentStrokeID = useRef<string>("");
+    const lastPos = useRef<{x: number, y: number} | null>(null);
+
+    //draw point function
+    const drawPoint = (x: number, y: number, color: string, size: number) => {
+    if(!canvasRef.current) return;
+    const ctx = canvasRef.current.getContext("2d");
+    if(!ctx) return;
+    ctx.beginPath();
+    ctx.arc(x,y,size/2,0, Math.PI *2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    }
+
+
+    const handleMouseDown = (e:React.MouseEvent<HTMLCanvasElement>) => {
+        isDrawing.current = true;
+        currentStrokeID.current = crypto.randomUUID();
+        if(!canvasRef.current) return;
+        const rect = canvasRef.current.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        drawServiceClient.draw({
+            pageID: page.pageID,
+            boardID: board.boardID,
+            xAxis: Math.round(x),
+            yAxis: Math.round(y),
+            tool,
+            color,
+            strokeSize, 
+            timestamp: BigInt(Date.now()),
+            strokeID: currentStrokeID.current,
+            userID: ""
+        })
+        drawPoint(x,y,color,strokeSize);
+    };
+    const handleMouseMove = (e:React.MouseEvent<HTMLCanvasElement>) => {
+        if(isDrawing.current === true){
+            if(!canvasRef.current) return;
+            const rect = canvasRef.current.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            drawServiceClient.draw({
+                pageID: page.pageID,
+                boardID: board.boardID,
+                xAxis: Math.round(x),
+                yAxis: Math.round(y),
+                tool,
+                color,
+                strokeSize, 
+                timestamp: BigInt(Date.now()),
+                strokeID: currentStrokeID.current,
+                userID: ""
+            })
+            drawPoint(x,y,color,strokeSize);
+        }
+    };
+    const handleMouseUp = () => {
+        isDrawing.current = false;
+        currentStrokeID.current = "";
+    };
+    const handleMouseLeave = () => {
+        isDrawing.current = false;
+        currentStrokeID.current = "";
+    };
 
     useEffect(() => {
         pageServiceClient.getPageOperations({pageID: page.pageID})
@@ -22,14 +88,43 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
             });
     }, []);
 
+    useEffect(() =>{
+        drawOperations.forEach(op=> {
+            drawPoint(op.xAxis,op.yAxis,op.color,op.strokeSize);
+        });
+    }, [drawOperations, canvasRef.current]);
+
+    useEffect(() => {
+        const onDraw = (event: DrawEvent) => {
+            if(event.operation) {
+                drawPoint(event.operation.xAxis, event.operation.yAxis, event.operation.color, event.operation.strokeSize);
+            }
+        };
+        drawServiceClient.on(DrawServiceClientEvent.Draw, onDraw);
+        return () => {
+            drawServiceClient.off(DrawServiceClientEvent.Draw, onDraw);
+        };
+    }, []);
+
     return (
         <div className="canvas">
             <button onClick={onBack}>Choose another canvas</button>
             <h1>{page.pageName}</h1>
             <div className="toolbar">Coming Soon</div>
-            <canvas>Coming Soon</canvas>
+            <canvas
+                ref={canvasRef}
+                width={800}
+                height={600}
+                style={{ border: "1px solid black", cursor: "crosshair"}}
+                onMouseDown={handleMouseDown}
+                onMouseUp={handleMouseUp}
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
+            />
         </div>
     )
 }
+
+
 
 export default Canvas;

@@ -60,7 +60,8 @@ class PageService extends gen_server_1.PageServiceBase {
             }
             return { drawOperations };
         }
-        catch {
+        catch (error) {
+            console.error("getPageOperations error:", error);
             throw new Error("Could not list draw operations");
         }
     }

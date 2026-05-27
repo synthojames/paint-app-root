@@ -53,7 +53,8 @@ export class PageService extends PageServiceBase {
                 drawOperations.push(row as DrawOperation)
             }
             return {drawOperations};
-        } catch {
+        } catch (error) {
+            console.error("getPageOperations error:", error);
             throw new Error ("Could not list draw operations");
         }
     }

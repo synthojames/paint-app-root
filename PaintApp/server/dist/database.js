@@ -31,8 +31,8 @@ function initializeDatabase() {
             tool TEXT NOT NULL,
             color TEXT NOT NULL,
             strokeSize INTEGER NOT NULL,
-            x INTEGER NOT NULL,
-            y INTEGER NOT NULL,
+            xAxis INTEGER NOT NULL,
+            yAxis INTEGER NOT NULL,
             timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
         );
     `);
