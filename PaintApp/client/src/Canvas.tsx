@@ -94,18 +94,23 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
         currentStrokeID.current = "";
         lastPos.current = null;
     };
+
+    //refetch and redraw function
+    const refetchAndRedraw = () => {
+        pageServiceClient.getPageOperations({pageID: page.pageID})
+            .then(response => {
+                if (canvasRef.current) {
+                    const ctx = canvasRef.current.getContext("2d");
+                    ctx?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+                }
+                setDrawOperations(response.drawOperations);
+            })
+    }
     
     //undo function
   const handleUndo = () => {
     drawServiceClient.undo({ userID: userID.current, pageID: page.pageID })
-        .then(() => pageServiceClient.getPageOperations({ pageID: page.pageID }))
-        .then(response => {
-            if (canvasRef.current) {
-                const ctx = canvasRef.current.getContext("2d");
-                ctx?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
-            }
-            setDrawOperations(response.drawOperations);
-        })
+        .then(() => refetchAndRedraw())
             .catch(() => {
                 //ignore when nothing to undo
             });
@@ -114,14 +119,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
     //clear function
     const handleClear = () => {
         drawServiceClient.clear({pageID: page.pageID})
-            .then(() => pageServiceClient.getPageOperations({pageID: page.pageID}))
-            .then(response => {
-                if(canvasRef.current) {
-                    const ctx = canvasRef.current.getContext("2d");
-                    ctx?.clearRect(0,0, canvasRef.current.width,canvasRef.current.height);
-                }
-                setDrawOperations(response.drawOperations);
-            })
+            .then(() => refetchAndRedraw())
                 .catch(() => {
                     //Ignore if clearing empty board
                 });
@@ -149,15 +147,23 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
         lastPos.current = null;  // reset after replay
     }, [drawOperations, canvasRef.current]);
 
+    //event handler for draw,undo,clear
     useEffect(() => {
         const onDraw = (event: DrawEvent) => {
             if(event.operation) {
                 drawPoint(event.operation.xAxis, event.operation.yAxis, event.operation.color, event.operation.strokeSize);
             }
         };
+        const onUndo = () =>  {refetchAndRedraw();};
+        const onClear = () => {refetchAndRedraw();};
+        
         drawServiceClient.on(DrawServiceClientEvent.Draw, onDraw);
+        drawServiceClient.on(DrawServiceClientEvent.Undo, onUndo);
+        drawServiceClient.on(DrawServiceClientEvent.Clear, onClear);
         return () => {
             drawServiceClient.off(DrawServiceClientEvent.Draw, onDraw);
+            drawServiceClient.off(DrawServiceClientEvent.Undo, onUndo);
+            drawServiceClient.off(DrawServiceClientEvent.Clear, onClear);
         };
     }, []);
 
