@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { drawServiceClient, DrawServiceClientEvent, pageServiceClient } from "@paintapp/gen-client";
 import { Page, Board, DrawOperation, DrawEvent} from "@paintapp/gen-shared";
+import { rootClient } from "@rootsdk/client-app";
 
 interface CanvasProps {
     board: Board;
@@ -17,6 +18,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
     const isDrawing = useRef<boolean>(false);
     const currentStrokeID = useRef<string>("");
     const lastPos = useRef<{x: number, y: number} | null>(null);
+    const userID = useRef<string>(rootClient.users.getCurrentUserId());
 
     //draw point function
     const drawPoint = (x: number, y: number, color: string, size: number) => {
@@ -57,7 +59,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
             strokeSize, 
             timestamp: BigInt(Date.now()),
             strokeID: currentStrokeID.current,
-            userID: ""
+            userID: userID.current
         })
         drawPoint(x, y, tool === "eraser" ? "#ffffff" : color, strokeSize);
     };
@@ -77,7 +79,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
                 strokeSize, 
                 timestamp: BigInt(Date.now()),
                 strokeID: currentStrokeID.current,
-                userID: ""
+                userID: userID.current
             })
             drawPoint(x, y, tool === "eraser" ? "#ffffff" : color, strokeSize);
         }
@@ -95,7 +97,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
     
     //undo function
   const handleUndo = () => {
-    drawServiceClient.undo({ userID: "", pageID: page.pageID })
+    drawServiceClient.undo({ userID: userID.current, pageID: page.pageID })
         .then(() => pageServiceClient.getPageOperations({ pageID: page.pageID }))
         .then(response => {
             if (canvasRef.current) {
