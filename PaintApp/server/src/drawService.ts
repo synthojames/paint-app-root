@@ -18,6 +18,10 @@ export class DrawService extends DrawServiceBase {
             const xAxis = request.xAxis;
             const yAxis = request.yAxis;
             const now = Date.now();
+            const countRow = db.prepare('SELECT COUNT(*) as count FROM drawOperation WHERE pageID = ?').get(pageID) as any;
+            if (countRow.count >= 10000) {
+                throw new Error("Page is full - TODO: implement snapshot system");
+            }
             const event: DrawEvent = { 
                 operation: {
                     operationID, strokeID, userID, pageID, boardID, tool, color, strokeSize, xAxis, yAxis,timestamp: BigInt(now)

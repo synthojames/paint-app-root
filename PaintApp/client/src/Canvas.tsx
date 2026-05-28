@@ -59,7 +59,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
             strokeID: currentStrokeID.current,
             userID: ""
         })
-        drawPoint(x,y,color,strokeSize);
+        drawPoint(x, y, tool === "eraser" ? "#ffffff" : color, strokeSize);
     };
     const handleMouseMove = (e:React.MouseEvent<HTMLCanvasElement>) => {
         if(isDrawing.current === true){
@@ -79,7 +79,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
                 strokeID: currentStrokeID.current,
                 userID: ""
             })
-            drawPoint(x,y,color,strokeSize);
+            drawPoint(x, y, tool === "eraser" ? "#ffffff" : color, strokeSize);
         }
     };
     const handleMouseUp = () => {
@@ -92,6 +92,38 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
         currentStrokeID.current = "";
         lastPos.current = null;
     };
+    
+    //undo function
+  const handleUndo = () => {
+    drawServiceClient.undo({ userID: "", pageID: page.pageID })
+        .then(() => pageServiceClient.getPageOperations({ pageID: page.pageID }))
+        .then(response => {
+            if (canvasRef.current) {
+                const ctx = canvasRef.current.getContext("2d");
+                ctx?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+            }
+            setDrawOperations(response.drawOperations);
+        })
+            .catch(() => {
+                //ignore when nothing to undo
+            });
+    };
+
+    //clear function
+    const handleClear = () => {
+        drawServiceClient.clear({pageID: page.pageID})
+            .then(() => pageServiceClient.getPageOperations({pageID: page.pageID}))
+            .then(response => {
+                if(canvasRef.current) {
+                    const ctx = canvasRef.current.getContext("2d");
+                    ctx?.clearRect(0,0, canvasRef.current.width,canvasRef.current.height);
+                }
+                setDrawOperations(response.drawOperations);
+            })
+                .catch(() => {
+                    //Ignore if clearing empty board
+                });
+    }
 
     useEffect(() => {
         lastPos.current = null;
@@ -101,6 +133,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
             });
     }, []);
 
+    //redraw board on reload
     useEffect(() => {
         let lastStrokeID = "";
         drawOperations.forEach(op => {
@@ -108,7 +141,8 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
                 lastPos.current = null;  // reset between strokes
                 lastStrokeID = op.strokeID;
             }
-            drawPoint(op.xAxis, op.yAxis, op.color, op.strokeSize);
+            const replayColor = op.tool === "eraser" ? "#ffffff" : op.color;
+            drawPoint(op.xAxis, op.yAxis, replayColor, op.strokeSize);
         });
         lastPos.current = null;  // reset after replay
     }, [drawOperations, canvasRef.current]);
@@ -129,7 +163,14 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
         <div className="canvas">
             <button onClick={onBack}>Choose another canvas</button>
             <h1>{page.pageName}</h1>
-            <div className="toolbar">Coming Soon</div>
+            <div className="toolbar">
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)}/>
+                <input type="range" min={1} max={20} value={strokeSize} onChange={(e) => setStrokeSize(Number(e.target.value))}/>
+                <button onClick={() => setTool("pen")}>Pen</button>
+                <button onClick={() => setTool("eraser")}>Eraser</button>
+                <button onClick={handleUndo}>Undo</button>
+                <button onClick={handleClear}>Clear</button>
+            </div>
             <canvas
                 ref={canvasRef}
                 width={800}

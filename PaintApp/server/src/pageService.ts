@@ -47,7 +47,7 @@ export class PageService extends PageServiceBase {
         try{
             const drawOperations: DrawOperation[] = [];
             const pageID = request.pageID;
-            const stmt = db.prepare('SELECT * from drawOperation where pageID = ?');
+            const stmt = db.prepare('SELECT * FROM drawOperation WHERE pageID = ? ORDER BY timestamp ASC LIMIT 10000');
             const rows = stmt.all(pageID);
             for(const row of rows){
                 drawOperations.push(row as DrawOperation)

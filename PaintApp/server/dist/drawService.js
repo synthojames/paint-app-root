@@ -21,6 +21,10 @@ class DrawService extends gen_server_1.DrawServiceBase {
             const xAxis = request.xAxis;
             const yAxis = request.yAxis;
             const now = Date.now();
+            const countRow = database_1.default.prepare('SELECT COUNT(*) as count FROM drawOperation WHERE pageID = ?').get(pageID);
+            if (countRow.count >= 10000) {
+                throw new Error("Page is full - TODO: implement snapshot system");
+            }
             const event = {
                 operation: {
                     operationID, strokeID, userID, pageID, boardID, tool, color, strokeSize, xAxis, yAxis, timestamp: BigInt(now)

@@ -53,7 +53,7 @@ class PageService extends gen_server_1.PageServiceBase {
         try {
             const drawOperations = [];
             const pageID = request.pageID;
-            const stmt = database_1.default.prepare('SELECT * from drawOperation where pageID = ?');
+            const stmt = database_1.default.prepare('SELECT * FROM drawOperation WHERE pageID = ? ORDER BY timestamp ASC LIMIT 10000');
             const rows = stmt.all(pageID);
             for (const row of rows) {
                 drawOperations.push(row);
