@@ -270,3 +270,41 @@ body {
     padding: 8px 0;
     text-transform: uppercase;
 }
+
+.board-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+.board-item button:last-child {
+    padding: 8px 10px;
+    color: var(--accent-magenta);
+    border-color: var(--accent-magenta);
+}
+
+.board-item button:last-child:hover {
+    background: var(--accent-magenta);
+    color: #000;
+}
+
+.page-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+.page-item button:last-child {
+    padding: 8px 10px;
+    color: var(--accent-magenta);
+    border-color: var(--accent-magenta);
+}
+
+.page-item button:last-child:hover {
+    background: var(--accent-magenta);
+    color: #000;
+}

@@ -31,16 +31,27 @@ const BoardList = ({onSelectBoard}: BoardListProps) => {
             .catch(() => {
                 setError("Failed to create board");
             })
+    }
 
+    const handleDeleteBoard = (boardID: string, boardName: string) => {
+        if(!window.confirm(`Delete "${boardName}"? This action can not be undone.`)) return;
+        boardServiceClient.deleteBoard({boardID})
+            .then(() => {
+                setBoards(boards.filter(board => board.boardID !== boardID));
+            })
+            .catch (() => {
+                setError("Unable to delete board");
+            })
     }
     return (
         <div className="board-list">
             <h1>My Boards</h1>
             {error && <div className="error-message">{error}</div>}
             {boards.map(board => (
-                <button key={board.boardID} onClick={() => onSelectBoard(board)}>
-                    {board.boardName}
-                </button>
+                <div key={board.boardID} className="board-item">
+                    <button onClick={() => onSelectBoard(board)}>{board.boardName}</button>
+                    <button onClick={() => handleDeleteBoard(board.boardID,board.boardName)}>X</button>
+                </div>
             ))}
         <form onSubmit={handleSubmit}>
             <input type="text" value={boardName} onChange={(e) => setBoardName(e.target.value)} placeholder="Board Name.."></input>

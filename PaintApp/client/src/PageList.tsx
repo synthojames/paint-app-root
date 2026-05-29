@@ -35,15 +35,28 @@ const PageList = ({board, onSelectedPage, onBack}: PageListProps) => {
             })
 
     }
+
+    const handleDeletePage = (pageID: string, pageName: string) => {
+        if(!window.confirm(`Delete "${pageName}"? This action can not be undone.`)) return;
+        pageServiceClient.deletePage({pageID})
+            .then(() => {
+                setPages(pages.filter(page => page.pageID !== pageID))
+            })
+            .catch (() => {
+                setError("Unable to delete page");
+            })
+    }
+
     return (
         <div className="page-list">
             <button onClick={onBack}>Go Back</button>
             <h1>{board.boardName}</h1>
             {error && <div className="error-message">{error}</div>}
             {pages.map(pages => (
-                <button key={pages.pageID} onClick={() => onSelectedPage(pages)}>
-                    {pages.pageName}
-                </button>
+                <div key={pages.pageID} className="page-item">
+                <button onClick={() => onSelectedPage(pages)}>{pages.pageName}</button>
+                <button onClick={() => handleDeletePage(pages.pageID,pages.pageName)}>X</button>
+                </div>
             ))}
             <form onSubmit={handleSubmit}>
                 <input type="text" value={pageName} onChange={(e) => setPageName(e.target.value)} placeholder="Page Name.."></input>
