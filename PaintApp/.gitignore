@@ -2,3 +2,9 @@ node_modules/
 package-lock.json
 server/.env
 networking/gen/
+client/dist/
+server/dist/
+server/*.sqlite3
+server/*.db
+server/*.tsbuildinfo
+*.pkg
