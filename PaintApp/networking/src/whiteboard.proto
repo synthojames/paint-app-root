@@ -1,0 +1,148 @@
+syntax = "proto3";
+
+import "rootsdk/types.proto";
+
+message CreateBoardRequest {
+  string boardName = 1;
+}
+
+message CreateBoardResponse {
+  string boardID = 1;
+}
+
+message ListBoardsRequest {
+}
+
+message Board {
+  string boardID = 1;
+  string channelID = 2;
+  string boardName = 3;
+  int64 updatedAt = 4;
+  int64 createdAt = 5;
+}
+
+message ListBoardsResponse {
+  repeated Board boards = 1;
+}
+
+message DeleteBoardRequest {
+  string boardID = 1;
+}
+
+service BoardService {
+  rpc CreateBoard(CreateBoardRequest) returns (CreateBoardResponse);
+  rpc ListBoard(ListBoardsRequest) returns (ListBoardsResponse);
+  rpc DeleteBoard(DeleteBoardRequest) returns (rootsdk.Void);
+}
+
+message Page {
+  string pageID = 1;
+  string boardID = 2;
+  string pageName = 3;
+  int32 pageOrder = 4;
+  int64 createdAt = 5;
+
+}
+
+message CreatePageRequest {
+  string boardID = 1;
+  string pageName = 2;
+}
+
+message CreatePageResponse {
+  string pageID = 1;
+}
+
+message ListPagesRequest {
+  string boardID = 1;
+}
+
+message ListPagesResponse{
+  repeated Page pages = 1;
+}
+
+message DrawOperation {
+  string pageID = 1;
+  string strokeID = 2;
+  int32 xAxis = 3;
+  int32 yAxis = 4;
+  string userID = 5;
+  string color = 6;
+  int32 strokeSize = 7;
+  string operationID = 8;
+  string tool = 9;
+  int64 timestamp = 10;
+  string boardID = 11;
+}
+
+message GetPageOperationsRequest {
+  string pageID = 1;
+}
+
+message GetPageOperationsResponse {
+  repeated DrawOperation drawOperations = 1;
+}
+
+message DeletePageRequest {
+  string pageID = 1;
+}
+
+service PageService {
+  rpc CreatePage(CreatePageRequest) returns (CreatePageResponse);
+  rpc ListPages(ListPagesRequest) returns (ListPagesResponse);
+  rpc GetPageOperations(GetPageOperationsRequest) returns (GetPageOperationsResponse);
+  rpc DeletePage(DeletePageRequest) returns (rootsdk.Void);
+}
+
+
+message DrawRequest{
+  string pageID = 1;
+  string boardID = 2;
+  int32 xAxis = 3;
+  int32 yAxis = 4;
+  string tool = 5;
+  string color = 6;
+  int32 strokeSize = 7;
+  int64 timestamp = 8;
+  string strokeID = 9;
+  string userID = 10;
+}
+
+message UndoRequest {
+  string userID = 1;
+  string pageID = 2;
+}
+
+message UndoResponse {
+  string strokeID = 1;
+}
+
+message ClearRequest {
+  string pageID = 1;
+}
+
+message ClearResponse {
+  string pageID = 1;
+}
+
+message DrawEvent {
+  DrawOperation operation = 1;
+}
+
+message UndoEvent {
+  string pageID = 1;
+  string strokeID = 2;
+}
+
+message ClearEvent {
+  string pageID = 1;
+}
+
+service DrawService {
+  rpc Draw(DrawRequest) returns (rootsdk.Void);
+  rpc Undo(UndoRequest) returns (UndoResponse);
+  rpc Clear(ClearRequest) returns (ClearResponse);
+  rpc BroadcastDraw(DrawEvent) returns (rootsdk.Void);
+  rpc BroadcastUndo(UndoEvent) returns (rootsdk.Void);
+  rpc BroadcastClear(ClearEvent) returns (rootsdk.Void);
+}
