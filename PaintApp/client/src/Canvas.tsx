@@ -169,13 +169,15 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
 
     return (
         <div className="canvas">
-            <button onClick={onBack}>Choose another canvas</button>
-            <h1>{page.pageName}</h1>
+            <div className="canvas-header">
+                <button onClick={onBack}>← BACK</button>
+                <span className="canvas-title">{page.pageName}</span>
+            </div>
             <div className="toolbar">
                 <input type="color" value={color} onChange={(e) => setColor(e.target.value)}/>
                 <input type="range" min={1} max={20} value={strokeSize} onChange={(e) => setStrokeSize(Number(e.target.value))}/>
-                <button onClick={() => setTool("pen")}>Pen</button>
-                <button onClick={() => setTool("eraser")}>Eraser</button>
+                <button onClick={() => setTool("pen")} className={tool === "pen" ? "active" : ""}>Pen</button>
+                <button onClick={() => setTool("eraser")} className={tool === "eraser" ? "active" : ""}>Eraser</button>
                 <button onClick={handleUndo}>Undo</button>
                 <button onClick={handleClear}>Clear</button>
             </div>
@@ -183,7 +185,6 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
                 ref={canvasRef}
                 width={800}
                 height={600}
-                style={{ border: "1px solid black", cursor: "crosshair"}}
                 onMouseDown={handleMouseDown}
                 onMouseUp={handleMouseUp}
                 onMouseMove={handleMouseMove}
