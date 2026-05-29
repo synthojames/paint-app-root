@@ -19,6 +19,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
     const currentStrokeID = useRef<string>("");
     const lastPos = useRef<{x: number, y: number} | null>(null);
     const userID = useRef<string>(rootClient.users.getCurrentUserId());
+    const [error, setError] = useState<string | null>(null);
 
     //draw point function
     const drawPoint = (x: number, y: number, color: string, size: number) => {
@@ -105,6 +106,9 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
                 }
                 setDrawOperations(response.drawOperations);
             })
+            .catch(() => {
+                setError("Failed to redraw canvas")
+            })
     }
     
     //undo function
@@ -112,7 +116,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
     drawServiceClient.undo({ userID: userID.current, pageID: page.pageID })
         .then(() => refetchAndRedraw())
             .catch(() => {
-                //ignore when nothing to undo
+                setError("Failed to undo")
             });
     };
 
@@ -121,7 +125,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
         drawServiceClient.clear({pageID: page.pageID})
             .then(() => refetchAndRedraw())
                 .catch(() => {
-                    //Ignore if clearing empty board
+                    setError("Failed to Clear")
                 });
     }
 
@@ -130,7 +134,10 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
         pageServiceClient.getPageOperations({pageID: page.pageID})
             .then(response => {
                 setDrawOperations(response.drawOperations);
-            });
+            })
+            .catch(() => {
+                setError("Failed to get page operations");
+            })
     }, []);
 
     //redraw board on reload
@@ -172,6 +179,7 @@ const Canvas = ({board, page, onBack}: CanvasProps) => {
             <div className="canvas-header">
                 <button onClick={onBack}>← BACK</button>
                 <span className="canvas-title">{page.pageName}</span>
+                {error && <div className="error-message">{error}</div>}
             </div>
             <div className="toolbar">
                 <input type="color" value={color} onChange={(e) => setColor(e.target.value)}/>

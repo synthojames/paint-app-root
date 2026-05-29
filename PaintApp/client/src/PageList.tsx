@@ -11,12 +11,16 @@ interface PageListProps {
 const PageList = ({board, onSelectedPage, onBack}: PageListProps) => {
     const [pages, setPages] = useState<Page[]>([]);
     const [pageName, setPageName] = useState("");
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         pageServiceClient.listPages({ boardID: board.boardID})
             .then(response => {
                 setPages(response.pages);
-            });
+            })
+            .catch(() => {
+                setError("Could not list pages");
+            })
     }, []);
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -26,12 +30,16 @@ const PageList = ({board, onSelectedPage, onBack}: PageListProps) => {
                 setPages([...pages, {pageID: response.pageID, boardID: board.boardID, pageName, pageOrder: pages.length, createdAt: BigInt(Date.now())}]);
                 setPageName("");
             })
+            .catch(() => {
+                setError("Could not create new page");
+            })
 
     }
     return (
         <div className="page-list">
             <button onClick={onBack}>Go Back</button>
             <h1>{board.boardName}</h1>
+            {error && <div className="error-message">{error}</div>}
             {pages.map(pages => (
                 <button key={pages.pageID} onClick={() => onSelectedPage(pages)}>
                     {pages.pageName}
