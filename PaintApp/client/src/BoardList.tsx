@@ -2,6 +2,7 @@ import React, {useState, useEffect} from "react";
 import { boardServiceClient } from "@paintapp/gen-client";
 import { Board } from "@paintapp/gen-shared";
 
+//prop interface
 interface BoardListProps {
     onSelectBoard: (board: Board) => void;
 }
