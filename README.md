@@ -19,6 +19,5 @@ npm run client --workspace=@paintapp/client
 
 --- Known Bugs/Limitations --- 
 - Light/Dark mode is broken
-- Currently capped at 10,000 operations.
-- UI needs polish -> color picker, delete confirmation window
+- delete confirmation window
 - Anyone can delete/create boards
