@@ -1,4 +1,5 @@
 import React from "react";
+import { ColorPicker } from "./ColorPicker";
 
 interface ToolbarProps {
     onUndo: () => void;
@@ -23,11 +24,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
 }) => {
     return (
         <div className="toolbar">
-            <input
-                type="color"
-                value={color}
-                onChange={(e) => onColorChange(e.target.value)}
-            />
+            <ColorPicker color={color} onColorChange={onColorChange} />
             <input
                 type="range"
                 min={1}

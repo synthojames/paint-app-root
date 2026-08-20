@@ -4,12 +4,15 @@
   "private": true,
   "scripts": {
     "build": "tsc",
-    "server": "rootsdk start devhost --project-folder=../"
+    "server": "rootsdk start devhost --project-folder=../",
+    "migrate": "tsc && node dist/migrateExistingPages.js"
   },
   "dependencies": {
-    "better-sqlite3": "^12.9.0"
+    "better-sqlite3": "^12.9.0",
+    "canvas": "^3.2.3"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^7.6.13"
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^26.2.0"
   }
 }

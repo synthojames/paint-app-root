@@ -30,6 +30,15 @@ function initializeDatabase(){
             yAxis INTEGER NOT NULL,
             timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS pageSnapshot (
+            snapshotID TEXT PRIMARY KEY,
+            pageID TEXT NOT NULL,
+            imageData BLOB NOT NULL,
+            createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+            operationCount INTEGER NOT NULL,
+            FOREIGN KEY (pageID) REFERENCES page(pageID) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_snapshot_pageID ON pageSnapshot(pageID);
     `)
 }
 export default db;

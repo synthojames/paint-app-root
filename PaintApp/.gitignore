@@ -8,3 +8,4 @@ server/*.sqlite3
 server/*.db
 server/*.tsbuildinfo
 *.pkg
+.claude

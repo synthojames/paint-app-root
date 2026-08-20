@@ -1,8 +1,9 @@
 import { Client } from "@rootsdk/server-app";
-import { ListPagesRequest, ListPagesResponse, CreatePageRequest, CreatePageResponse, DeletePageRequest, GetPageOperationsRequest, GetPageOperationsResponse, Page, DrawOperation} from "@paintapp/gen-shared";
+import { ListPagesRequest, ListPagesResponse, CreatePageRequest, CreatePageResponse, DeletePageRequest, GetPageOperationsRequest, GetPageOperationsResponse, Page, DrawOperation, CreateSnapshotRequest, CreateSnapshotResponse} from "@paintapp/gen-shared";
 import { PageServiceBase } from "@paintapp/gen-server";
 import { randomUUID } from 'crypto';
 import db from "./database";
+import { snapshotService } from "./snapshotService";
 
 export class PageService extends PageServiceBase {
     async createPage(request: CreatePageRequest, client: Client):Promise<CreatePageResponse> {
@@ -37,6 +38,11 @@ export class PageService extends PageServiceBase {
     async deletePage(request: DeletePageRequest, client: Client):Promise<void>{
         try{
             const pageID = request.pageID;
+            // Delete snapshots first (foreign key constraint)
+            snapshotService.deletePageSnapshots(pageID);
+            // Delete operations
+            db.prepare('DELETE FROM drawOperation WHERE pageID = ?').run(pageID);
+            // Delete page
             const stmt = db.prepare('DELETE FROM page where pageID = ?');
             stmt.run(pageID);
         } catch {
@@ -47,15 +53,49 @@ export class PageService extends PageServiceBase {
         try{
             const drawOperations: DrawOperation[] = [];
             const pageID = request.pageID;
-            const stmt = db.prepare('SELECT * FROM drawOperation WHERE pageID = ? ORDER BY timestamp ASC LIMIT 10000');
+
+            // Get the most recent snapshot if it exists
+            const snapshotData = snapshotService.getLatestSnapshot(pageID);
+
+            // Get operations (all remaining operations after snapshot consolidation)
+            const stmt = db.prepare('SELECT * FROM drawOperation WHERE pageID = ? ORDER BY timestamp ASC');
             const rows = stmt.all(pageID);
             for(const row of rows){
                 drawOperations.push(row as DrawOperation)
             }
-            return {drawOperations};
+
+            // Build response with optional snapshot
+            const response: GetPageOperationsResponse = {
+                drawOperations
+            };
+
+            if (snapshotData) {
+                response.snapshot = {
+                    snapshotID: snapshotData.snapshotID,
+                    pageID: pageID,
+                    imageData: new Uint8Array(snapshotData.imageData),
+                    createdAt: BigInt(snapshotData.createdAt),
+                    operationCount: snapshotData.operationCount
+                };
+            }
+
+            return response;
         } catch (error) {
             console.error("getPageOperations error:", error);
             throw new Error ("Could not list draw operations");
+        }
+    }
+
+    async createSnapshot(request: CreateSnapshotRequest, client: Client): Promise<CreateSnapshotResponse> {
+        try {
+            const result = await snapshotService.createSnapshot(request.pageID);
+            return {
+                snapshotID: result.snapshotID,
+                operationsConsolidated: result.operationsConsolidated
+            };
+        } catch (error) {
+            console.error("createSnapshot error:", error);
+            throw new Error("Could not create snapshot");
         }
     }
 }

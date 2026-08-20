@@ -79,12 +79,30 @@ message GetPageOperationsRequest {
   string pageID = 1;
 }
 
+message PageSnapshot {
+  string snapshotID = 1;
+  string pageID = 2;
+  bytes imageData = 3;
+  int64 createdAt = 4;
+  int32 operationCount = 5;
+}
+
 message GetPageOperationsResponse {
   repeated DrawOperation drawOperations = 1;
+  PageSnapshot snapshot = 2;
 }
 
 message DeletePageRequest {
   string pageID = 1;
+}
+
+message CreateSnapshotRequest {
+  string pageID = 1;
+}
+
+message CreateSnapshotResponse {
+  string snapshotID = 1;
+  int32 operationsConsolidated = 2;
 }
 
 service PageService {
@@ -92,6 +110,7 @@ service PageService {
   rpc ListPages(ListPagesRequest) returns (ListPagesResponse);
   rpc GetPageOperations(GetPageOperationsRequest) returns (GetPageOperationsResponse);
   rpc DeletePage(DeletePageRequest) returns (rootsdk.Void);
+  rpc CreateSnapshot(CreateSnapshotRequest) returns (CreateSnapshotResponse);
 }
 
 

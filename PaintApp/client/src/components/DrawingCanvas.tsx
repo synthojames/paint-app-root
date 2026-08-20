@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useState } from "react";
 import { drawServiceClient, DrawServiceClientEvent, pageServiceClient } from "@paintapp/gen-client";
-import { Page, Board, DrawOperation, DrawEvent } from "@paintapp/gen-shared";
+import { Page, Board, DrawOperation, DrawEvent, PageSnapshot } from "@paintapp/gen-shared";
 import { rootClient } from "@rootsdk/client-app";
 
 interface DrawingCanvasProps {
@@ -13,6 +13,7 @@ interface DrawingCanvasProps {
 
 const DrawingCanvas: React.FC<DrawingCanvasProps> = ({ board, page, color, strokeSize, tool }) => {
     const [drawOperations, setDrawOperations] = useState<DrawOperation[]>([]);
+    const [snapshot, setSnapshot] = useState<PageSnapshot | null>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const isDrawing = useRef<boolean>(false);
     const currentStrokeID = useRef<string>("");
@@ -112,6 +113,7 @@ const DrawingCanvas: React.FC<DrawingCanvasProps> = ({ board, page, color, strok
                     const ctx = canvasRef.current.getContext("2d");
                     ctx?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
                 }
+                setSnapshot(response.snapshot || null);
                 setDrawOperations(response.drawOperations);
             })
             .catch(() => {
@@ -124,6 +126,7 @@ const DrawingCanvas: React.FC<DrawingCanvasProps> = ({ board, page, color, strok
         lastPos.current = null;
         pageServiceClient.getPageOperations({ pageID: page.pageID })
             .then(response => {
+                setSnapshot(response.snapshot || null);
                 setDrawOperations(response.drawOperations);
             })
             .catch(() => {
@@ -131,19 +134,72 @@ const DrawingCanvas: React.FC<DrawingCanvasProps> = ({ board, page, color, strok
             });
     }, [page.pageID]);
 
-    // Redraw board when operations change
+    // Redraw board when operations or snapshot change
     useEffect(() => {
-        let lastStrokeID = "";
-        drawOperations.forEach(op => {
-            if (op.strokeID !== lastStrokeID) {
+        if (!canvasRef.current) return;
+        const ctx = canvasRef.current.getContext("2d");
+        if (!ctx) return;
+
+        // Clear canvas first
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+
+        // Load snapshot first if it exists
+        if (snapshot && snapshot.imageData) {
+            const img = new Image();
+            // Convert Uint8Array to ArrayBuffer for Blob
+            const arrayBuffer = snapshot.imageData.slice(0).buffer;
+            const blob = new Blob([arrayBuffer], { type: 'image/png' });
+            const url = URL.createObjectURL(blob);
+
+            img.onload = () => {
+                ctx.drawImage(img, 0, 0);
+                URL.revokeObjectURL(url);
+
+                // Then draw operations on top of snapshot
+                let lastStrokeID = "";
+                drawOperations.forEach(op => {
+                    if (op.strokeID !== lastStrokeID) {
+                        lastPos.current = null;
+                        lastStrokeID = op.strokeID;
+                    }
+                    const replayColor = op.tool === "eraser" ? "#ffffff" : op.color;
+                    drawPoint(op.xAxis, op.yAxis, replayColor, op.strokeSize);
+                });
                 lastPos.current = null;
-                lastStrokeID = op.strokeID;
-            }
-            const replayColor = op.tool === "eraser" ? "#ffffff" : op.color;
-            drawPoint(op.xAxis, op.yAxis, replayColor, op.strokeSize);
-        });
-        lastPos.current = null;
-    }, [drawOperations]);
+            };
+
+            img.onerror = () => {
+                console.error("Failed to load snapshot image");
+                URL.revokeObjectURL(url);
+                // Fall back to just drawing operations
+                let lastStrokeID = "";
+                drawOperations.forEach(op => {
+                    if (op.strokeID !== lastStrokeID) {
+                        lastPos.current = null;
+                        lastStrokeID = op.strokeID;
+                    }
+                    const replayColor = op.tool === "eraser" ? "#ffffff" : op.color;
+                    drawPoint(op.xAxis, op.yAxis, replayColor, op.strokeSize);
+                });
+                lastPos.current = null;
+            };
+
+            img.src = url;
+        } else {
+            // No snapshot, just draw operations
+            let lastStrokeID = "";
+            drawOperations.forEach(op => {
+                if (op.strokeID !== lastStrokeID) {
+                    lastPos.current = null;
+                    lastStrokeID = op.strokeID;
+                }
+                const replayColor = op.tool === "eraser" ? "#ffffff" : op.color;
+                drawPoint(op.xAxis, op.yAxis, replayColor, op.strokeSize);
+            });
+            lastPos.current = null;
+        }
+    }, [drawOperations, snapshot]);
 
     // WebSocket event handlers
     useEffect(() => {
