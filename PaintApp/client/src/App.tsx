@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import BoardList from "./BoardList";
-import PageList from "./PageList";
+import BoardList from "./components/BoardList";
+import PageList from "./components/PageList";
 import Canvas from "./Canvas";
 import { Board, Page} from "@paintapp/gen-shared";
 

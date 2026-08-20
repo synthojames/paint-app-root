@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(move toolbar.tsx Toolbar.tsx)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
