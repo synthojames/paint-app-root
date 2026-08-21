@@ -19,5 +19,3 @@ npm run client --workspace=@paintapp/client
 
 --- Known Bugs/Limitations --- 
 - Light/Dark mode is broken
-- delete confirmation window
-- Anyone can delete/create boards
