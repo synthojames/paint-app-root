@@ -4,6 +4,7 @@ import { PageServiceBase } from "@paintapp/gen-server";
 import { randomUUID } from 'crypto';
 import db from "./database";
 import { snapshotService } from "./snapshotService";
+import { isCommunityAdmin, assertCanDelete } from "./permissions";
 
 export class PageService extends PageServiceBase {
     async createPage(request: CreatePageRequest, client: Client):Promise<CreatePageResponse> {
@@ -14,8 +15,8 @@ export class PageService extends PageServiceBase {
             const now = Date.now();
             const orderRow = db.prepare('SELECT MAX(pageOrder) as maxOrder FROM page WHERE boardID = ?').get(boardID) as any;
             const pageOrder = (orderRow?.maxOrder ?? -1) + 1;
-            const stmt = db.prepare('INSERT INTO page (pageID, boardID, pageName, pageOrder, createdAt) VALUES (?, ?, ?, ?, ?)');
-            stmt.run(pageID, boardID, pageName, pageOrder, now);
+            const stmt = db.prepare('INSERT INTO page (pageID, boardID, pageName, pageOrder, createdAt, createdBy) VALUES (?, ?, ?, ?, ?, ?)');
+            stmt.run(pageID, boardID, pageName, pageOrder, now, client.userId);
             return {pageID};
         } catch {
             throw new Error ("Could not create new page");
@@ -23,21 +24,25 @@ export class PageService extends PageServiceBase {
     }
     async listPages(request: ListPagesRequest, client: Client):Promise<ListPagesResponse> {
         try{
-            const pages: Page[] = [];
             const boardID = request.boardID;
             const stmt = db.prepare('SELECT * from page where boardID = ?')
-            const rows = stmt.all(boardID);
-            for(const row of rows){
-                pages.push(row as Page);
-            }
+            const rows = stmt.all(boardID) as Array<Page & { createdBy: string | null }>;
+            const admin = await isCommunityAdmin(client);
+            const pages: Page[] = rows.map(row => ({
+                ...(row as Page),
+                canDelete: admin || row.createdBy === client.userId,
+            }));
             return {pages};
         } catch {
             throw new Error ("Could not list all pages");
         }
     }
     async deletePage(request: DeletePageRequest, client: Client):Promise<void>{
+        const pageID = request.pageID;
+        const page = db.prepare('SELECT createdBy FROM page WHERE pageID = ?').get(pageID) as { createdBy: string | null } | undefined;
+        if (!page) return;
+        await assertCanDelete(client, page.createdBy, "page");
         try{
-            const pageID = request.pageID;
             // Delete snapshots first (foreign key constraint)
             snapshotService.deletePageSnapshots(pageID);
             // Delete operations

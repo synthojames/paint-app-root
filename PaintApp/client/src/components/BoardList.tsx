@@ -1,6 +1,7 @@
 import React, {useState, useEffect} from "react";
 import { boardServiceClient } from "@paintapp/gen-client";
 import { Board } from "@paintapp/gen-shared";
+import ConfirmDialog from "./ConfirmDialog";
 
 //prop interface
 interface BoardListProps {
@@ -11,6 +12,7 @@ const BoardList = ({onSelectBoard}: BoardListProps) => {
     const [boards, setBoards] = useState<Board[]>([]);
     const [boardName, setBoardName] = useState("");
     const [error, setError] = useState<string | null>(null);
+    const [confirmTarget, setConfirmTarget] = useState<{ boardID: string; boardName: string } | null>(null);
 
     useEffect(() => {
         boardServiceClient.listBoard({})
@@ -26,7 +28,7 @@ const BoardList = ({onSelectBoard}: BoardListProps) => {
         e.preventDefault();
         boardServiceClient.createBoard({boardName})
             .then(response => {
-                setBoards([...boards, { boardID: response.boardID, boardName, channelID: "placeholder", createdAt: BigInt(Date.now()), updatedAt: BigInt(Date.now())}]);
+                setBoards([...boards, { boardID: response.boardID, boardName, channelID: "placeholder", createdAt: BigInt(Date.now()), updatedAt: BigInt(Date.now()), canDelete: true}]);
                 setBoardName("");
             })
             .catch(() => {
@@ -35,7 +37,12 @@ const BoardList = ({onSelectBoard}: BoardListProps) => {
     }
 
     const handleDeleteBoard = (boardID: string, boardName: string) => {
-        if(!window.confirm(`Delete "${boardName}"? This action can not be undone.`)) return;
+        setConfirmTarget({ boardID, boardName });
+    }
+
+    const confirmDeleteBoard = () => {
+        if (!confirmTarget) return;
+        const { boardID } = confirmTarget;
         boardServiceClient.deleteBoard({boardID})
             .then(() => {
                 setBoards(boards.filter(board => board.boardID !== boardID));
@@ -43,6 +50,7 @@ const BoardList = ({onSelectBoard}: BoardListProps) => {
             .catch (() => {
                 setError("Unable to delete board");
             })
+            .finally(() => setConfirmTarget(null));
     }
     return (
         <div className="board-list">
@@ -51,13 +59,22 @@ const BoardList = ({onSelectBoard}: BoardListProps) => {
             {boards.map(board => (
                 <div key={board.boardID} className="board-item">
                     <button onClick={() => onSelectBoard(board)}>{board.boardName}</button>
-                    <button onClick={() => handleDeleteBoard(board.boardID,board.boardName)}>X</button>
+                    {board.canDelete && (
+                        <button onClick={() => handleDeleteBoard(board.boardID,board.boardName)}>X</button>
+                    )}
                 </div>
             ))}
         <form onSubmit={handleSubmit}>
             <input type="text" value={boardName} onChange={(e) => setBoardName(e.target.value)} placeholder="Board Name.."></input>
             <button type="submit">Create Board</button>
         </form>
+        <ConfirmDialog
+            open={confirmTarget !== null}
+            title="Delete Board"
+            message={confirmTarget ? `Delete "${confirmTarget.boardName}"? This action can not be undone.` : ""}
+            onConfirm={confirmDeleteBoard}
+            onCancel={() => setConfirmTarget(null)}
+        />
         </div>
     );
 };

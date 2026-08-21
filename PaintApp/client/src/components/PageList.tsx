@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { pageServiceClient} from "@paintapp/gen-client";
 import { Page, Board } from "@paintapp/gen-shared";
+import ConfirmDialog from "./ConfirmDialog";
 
 interface PageListProps {
     board: Board;
@@ -12,6 +13,7 @@ const PageList = ({board, onSelectedPage, onBack}: PageListProps) => {
     const [pages, setPages] = useState<Page[]>([]);
     const [pageName, setPageName] = useState("");
     const [error, setError] = useState<string | null>(null);
+    const [confirmTarget, setConfirmTarget] = useState<{ pageID: string; pageName: string } | null>(null);
 
     useEffect(() => {
         pageServiceClient.listPages({ boardID: board.boardID})
@@ -27,7 +29,7 @@ const PageList = ({board, onSelectedPage, onBack}: PageListProps) => {
         e.preventDefault();
         pageServiceClient.createPage({pageName, boardID: board.boardID})
             .then(response => {
-                setPages([...pages, {pageID: response.pageID, boardID: board.boardID, pageName, pageOrder: pages.length, createdAt: BigInt(Date.now())}]);
+                setPages([...pages, {pageID: response.pageID, boardID: board.boardID, pageName, pageOrder: pages.length, createdAt: BigInt(Date.now()), canDelete: true}]);
                 setPageName("");
             })
             .catch(() => {
@@ -37,7 +39,12 @@ const PageList = ({board, onSelectedPage, onBack}: PageListProps) => {
     }
 
     const handleDeletePage = (pageID: string, pageName: string) => {
-        if(!window.confirm(`Delete "${pageName}"? This action can not be undone.`)) return;
+        setConfirmTarget({ pageID, pageName });
+    }
+
+    const confirmDeletePage = () => {
+        if (!confirmTarget) return;
+        const { pageID } = confirmTarget;
         pageServiceClient.deletePage({pageID})
             .then(() => {
                 setPages(pages.filter(page => page.pageID !== pageID))
@@ -45,6 +52,7 @@ const PageList = ({board, onSelectedPage, onBack}: PageListProps) => {
             .catch (() => {
                 setError("Unable to delete page");
             })
+            .finally(() => setConfirmTarget(null));
     }
 
     return (
@@ -55,13 +63,22 @@ const PageList = ({board, onSelectedPage, onBack}: PageListProps) => {
             {pages.map(pages => (
                 <div key={pages.pageID} className="page-item">
                 <button onClick={() => onSelectedPage(pages)}>{pages.pageName}</button>
-                <button onClick={() => handleDeletePage(pages.pageID,pages.pageName)}>X</button>
+                {pages.canDelete && (
+                    <button onClick={() => handleDeletePage(pages.pageID,pages.pageName)}>X</button>
+                )}
                 </div>
             ))}
             <form onSubmit={handleSubmit}>
                 <input type="text" value={pageName} onChange={(e) => setPageName(e.target.value)} placeholder="Page Name.."></input>
                 <button type="submit">New Page</button>
             </form>
+            <ConfirmDialog
+                open={confirmTarget !== null}
+                title="Delete Page"
+                message={confirmTarget ? `Delete "${confirmTarget.pageName}"? This action can not be undone.` : ""}
+                onConfirm={confirmDeletePage}
+                onCancel={() => setConfirmTarget(null)}
+            />
         </div>
     );
 };

@@ -19,6 +19,7 @@ message Board {
   string boardName = 3;
   int64 updatedAt = 4;
   int64 createdAt = 5;
+  bool canDelete = 6;
 }
 
 message ListBoardsResponse {
@@ -41,7 +42,7 @@ message Page {
   string pageName = 3;
   int32 pageOrder = 4;
   int64 createdAt = 5;
-
+  bool canDelete = 6;
 }
 
 message CreatePageRequest {

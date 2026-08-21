@@ -308,3 +308,73 @@ body {
     background: var(--accent-magenta);
     color: #000;
 }
+
+/* ============================================
+   CONFIRM DIALOG
+   ============================================ */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.confirm-dialog {
+  background: var(--backgroundSecondary, #12121a);
+  border: var(--border-sharp);
+  padding: 24px;
+  max-width: 360px;
+  width: 90%;
+}
+
+.confirm-dialog h2 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  margin-bottom: 12px;
+}
+
+.confirm-dialog p {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--textPrimary, #e0e0e0);
+  margin-bottom: 20px;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.confirm-dialog button {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: var(--accent-dim);
+  color: var(--textPrimary, #e0e0e0);
+  border: var(--border-dim);
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.confirm-dialog button:hover {
+  background: var(--accent-cyan);
+  color: #000;
+}
+
+.confirm-dialog .confirm-dialog-danger {
+  color: var(--accent-magenta);
+  border-color: var(--accent-magenta);
+}
+
+.confirm-dialog .confirm-dialog-danger:hover {
+  background: var(--accent-magenta);
+  color: #000;
+}

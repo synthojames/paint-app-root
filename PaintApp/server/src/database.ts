@@ -1,6 +1,11 @@
 import Database from 'better-sqlite3';
 const db: Database.Database = new Database('whiteboard.db');
 
+function columnExists(table: string, column: string): boolean {
+    const rows = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+    return rows.some(r => r.name === column);
+}
+
 function initializeDatabase(){
     db.exec(`
         CREATE TABLE IF NOT EXISTS board (
@@ -40,6 +45,8 @@ function initializeDatabase(){
         );
         CREATE INDEX IF NOT EXISTS idx_snapshot_pageID ON pageSnapshot(pageID);
     `)
+    if (!columnExists('board', 'createdBy')) db.exec(`ALTER TABLE board ADD COLUMN createdBy TEXT`);
+    if (!columnExists('page', 'createdBy')) db.exec(`ALTER TABLE page ADD COLUMN createdBy TEXT`);
 }
 export default db;
 export {initializeDatabase};
